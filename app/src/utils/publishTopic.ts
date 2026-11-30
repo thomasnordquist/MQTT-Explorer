@@ -2,25 +2,24 @@
  * Resolves the topic a message from the publish panel is sent to,
  * or undefined if nothing should be sent.
  *
- * - Without a manual topic, the topic selected in the tree is used unchanged.
- * - A manual topic typed by the user is trimmed: white space around it is removed,
- *   white space inside it is kept. Blank text publishes nothing.
- * - A manual topic that was not typed (copied from the tree selection or the publish history)
- *   is an exact topic. It is kept as is, because MQTT topics may legally start or end with
- *   white space.
+ * - Without text, the topic selected in the tree is used unchanged.
+ * - Typed text is trimmed: white space around it is removed, white space inside it is kept.
+ *   Blank text publishes nothing.
+ * - An exact topic is kept as is, because MQTT topics may legally start or end with white space.
+ *
+ * @param text the text of the Topic field (state.publish.manualTopic)
+ * @param typed true when the user typed the text, false when it is an exact topic copied
+ *   from the tree selection or the publish history
+ * @param selectedPath the path of the topic selected in the tree
  */
-export function resolvePublishTopic(
-  manualTopic: string | undefined,
-  manualTopicTyped: boolean | undefined,
-  selectedTopicPath: string | undefined
-): string | undefined {
-  if (manualTopic === undefined) {
-    return selectedTopicPath || undefined
+export default function resolvePublishTopic(text?: string, typed?: boolean, selectedPath?: string) {
+  if (text === undefined) {
+    return selectedPath || undefined
   }
 
-  if (manualTopicTyped) {
-    return manualTopic.trim() || undefined
+  if (typed) {
+    return text.trim() || undefined
   }
 
-  return manualTopic || undefined
+  return text || undefined
 }

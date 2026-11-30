@@ -14,7 +14,7 @@ import { AppState } from '../../../reducers'
 import { EditorModeSelect } from './EditorModeSelect'
 import { globalActions, publishActions } from '../../../actions'
 import { KeyCodes } from '../../../utils/KeyCodes'
-import { resolvePublishTopic } from '../../../utils/publishTopic'
+import resolvePublishTopic from '../../../utils/publishTopic'
 
 interface Props {
   connectionId?: string
@@ -63,7 +63,7 @@ function Publish(props: Props) {
     if (props.connectionId && topic) {
       amendToHistory(topic, payload)
     }
-  }, [props, props.connectionId, props.topic, props.topicTyped, props.selectedTopicPath, props.payload, amendToHistory])
+  }, [props, props.connectionId, props.topic, props.payload, amendToHistory])
 
   const handleSubmit = useCallback(
     (e: React.KeyboardEvent) => {

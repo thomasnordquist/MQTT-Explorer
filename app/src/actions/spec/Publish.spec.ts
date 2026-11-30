@@ -1,6 +1,7 @@
 import { expect } from 'chai'
 import 'mocha'
-import { rendererEvents } from '../../../../events/EventSystem/EventBus'
+import type { AppState } from '../../reducers'
+import { getRendererEvents } from '../../eventBus'
 import { publishReducer } from '../../reducers/Publish'
 import { publish, setTopic } from '../Publish'
 
@@ -20,38 +21,43 @@ describe('Publish actions', () => {
   })
 
   describe('publish', () => {
-    const originalEmit = rendererEvents.emit
+    // The event bus behind the app's rendererEvents proxy (Electron IPC outside of browser mode)
+    const eventBus = getRendererEvents()
+    const originalEmit = eventBus.emit
     let sentTopics: Array<string | undefined>
 
     beforeEach(() => {
       sentTopics = []
-      // Outside of browser mode, the app's lazy event bus (app/src/eventBus.ts)
-      // resolves to this Electron IPC instance
-      rendererEvents.emit = (_event: any, message: any) => {
-        sentTopics.push(message.topic)
+      eventBus.emit = (_event: unknown, message: unknown) => {
+        sentTopics.push((message as { topic?: string }).topic)
       }
     })
 
     afterEach(() => {
-      rendererEvents.emit = originalEmit
+      eventBus.emit = originalEmit
     })
 
-    function publishWith(manualTopic: string | undefined, manualTopicTyped: boolean, selectedTopicPath?: string) {
+    function publishWith(topic: string | undefined, typed: boolean, selectedPath?: string) {
       const state = {
-        publish: { manualTopic, manualTopicTyped, payload: 'on', retain: false, qos: 0, editorMode: 'text' },
+        publish: {
+          manualTopic: topic,
+          manualTopicTyped: typed,
+          payload: 'on',
+          retain: false,
+          qos: 0,
+        },
         tree: {
           get: (key: string) => {
-            if (key !== 'selectedTopic' || selectedTopicPath === undefined) {
+            if (key !== 'selectedTopic' || selectedPath === undefined) {
               return undefined
             }
-            return { path: () => selectedTopicPath }
+            return { path: () => selectedPath }
           },
         },
       }
-      publish('connection')(
-        () => undefined as any,
-        () => state as any
-      )
+      const dispatch = <T>(action: T) => action
+      const getState = () => state as unknown as AppState
+      publish('connection')(dispatch, getState)
     }
 
     it('sends a typed topic without the white space around it', () => {

@@ -1,5 +1,5 @@
 import { expect } from 'chai'
-import { resolvePublishTopic } from '../publishTopic'
+import resolvePublishTopic from '../publishTopic'
 import 'mocha'
 
 describe('resolvePublishTopic', () => {

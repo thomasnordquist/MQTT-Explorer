@@ -5,7 +5,7 @@ import { Base64Message } from '../../../backend/src/Model/Base64Message'
 import { Action, ActionTypes } from '../reducers/Publish'
 import { AppState } from '../reducers'
 import { MqttMessage, makePublishEvent, rendererEvents, rendererRpc, readFromFile } from '../eventBus'
-import { resolvePublishTopic } from '../utils/publishTopic'
+import resolvePublishTopic from '../utils/publishTopic'
 import { showError } from './Global'
 
 /**
