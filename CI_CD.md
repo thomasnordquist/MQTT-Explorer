@@ -61,6 +61,21 @@ This workflow builds and publishes a Docker image for the browser mode.
 
 This workflow runs on pull requests to `master`, `beta`, and `release` branches.
 
+#### Triggers and pull requests from forks
+
+The pull request jobs are split over workflows with different triggers:
+
+- `tests.yml` (`test`, `browser-ui-tests`, `test-browser`) and `lint.yml` run on `pull_request`. Pull requests from forks get a read-only `GITHUB_TOKEN` and no secrets there, so their code can be checked out and run safely. The jobs test the pull request merged into its base branch.
+- `demo-videos.yml` (`demo-video`, `demo-video-mobile`) runs on `pull_request_target`, as these jobs did when they were part of `tests.yml`. That trigger gives branches of this repository, including Dependabot pull requests, the AWS secret for the S3 upload and a token that can comment on the pull request. The token is limited to reading the repository and its packages and to commenting, and the checkout does not keep it. Pull requests from forks skip these jobs.
+
+Since v4.4.0, `actions/checkout` refuses to check out code from a fork in a `pull_request_target` workflow, because that context has the repository's secrets and a writable token. Before this split, every job of a pull request from a fork failed at its checkout step.
+
+Notes:
+
+- GitHub asks a maintainer to approve the workflow runs ("Approve and run workflows") of pull requests from forks by first-time contributors.
+- Pull requests into `beta` or `release` only run `tests.yml` and `lint.yml` once those branches contain these workflow files.
+- `test-browser` and the `build-and-test` job of `docker-browser.yml` are pinned to `ubuntu-24.04`: on `ubuntu-latest` (Ubuntu 26.04), Playwright 1.57 fails with `Playwright does not support chromium on ubuntu26.04-x64`. The pin can be removed after upgrading to Playwright 1.61 or later, the first release that supports Ubuntu 26.04.
+
 #### Jobs
 
 ##### 1. `test` - Electron Mode Tests
@@ -77,22 +92,14 @@ Tests the traditional Electron desktop application:
   1. Install dependencies with frozen lockfile
   2. Build the Electron application
   3. Run unit tests (app + backend)
-  4. Run UI tests with video recording
-  5. Upload test video to S3 with 90-day expiration tag
-  6. Post demo video to PR as comment
-  7. Display test results in GitHub summary
 
-**Artifacts**: 
-- UI test video (GIF format) uploaded to S3 using AWS CLI
-- Video is tagged with `expiration=90days` for automatic lifecycle deletion
-- Video is posted to the PR thread as an embedded image
-- Videos expire after 90 days via S3 lifecycle policy
+The UI test video is recorded by `demo-video` in `demo-videos.yml`, which uploads it to S3 (deleted after 90 days by the S3 lifecycle policy) and posts it to the pull request as a comment.
 
 ##### 2. `test-browser` - Browser Mode Tests
 
 Tests the new browser/server mode:
 
-- **Environment**: Ubuntu latest with Node.js 24
+- **Environment**: Ubuntu 24.04 (pinned, see above) with Node.js 24
 - **MQTT Broker**: Mosquitto v2 on port 1883
   - Started detached with `-d` flag
   - Anonymous connections allowed
