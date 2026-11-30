@@ -2,6 +2,11 @@ import { createReducer } from './lib'
 
 export interface PublishState {
   manualTopic?: string
+  /**
+   * true when manualTopic was typed by the user,
+   * false when it is an exact topic copied from the tree selection or the publish history
+   */
+  manualTopicTyped?: boolean
   payload?: string
   retain: boolean
   editorMode: string
@@ -26,6 +31,7 @@ export interface SetPayload {
 export interface SetTopic {
   type: ActionTypes.PUBLISH_SET_TOPIC
   topic?: string
+  typed?: boolean
 }
 
 export interface SetQoS {
@@ -60,6 +66,7 @@ function setTopic(state: PublishState, action: SetTopic) {
   return {
     ...state,
     manualTopic: action.topic,
+    manualTopicTyped: action.typed === true,
   }
 }
 

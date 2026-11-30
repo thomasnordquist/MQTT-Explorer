@@ -5,10 +5,16 @@ import { Base64Message } from '../../../backend/src/Model/Base64Message'
 import { Action, ActionTypes } from '../reducers/Publish'
 import { AppState } from '../reducers'
 import { MqttMessage, makePublishEvent, rendererEvents, rendererRpc, readFromFile } from '../eventBus'
+import resolvePublishTopic from '../utils/publishTopic'
 import { showError } from './Global'
 
-export const setTopic = (topic?: string): Action => ({
+/**
+ * @param typed true when the user typed the topic: it is trimmed before publishing.
+ *   Topics from the tree selection or the publish history are exact and are sent unchanged.
+ */
+export const setTopic = (topic?: string, typed = false): Action => ({
   topic,
+  typed,
   type: ActionTypes.PUBLISH_SET_TOPIC,
 })
 
@@ -73,7 +79,8 @@ export const setEditorMode = (editorMode: string): Action => ({
 
 export const publish = (connectionId: string) => (dispatch: Dispatch<Action>, getState: () => AppState) => {
   const state = getState()
-  const topic = state.publish.manualTopic ?? state.tree.get('selectedTopic')?.path()
+  const { manualTopic, manualTopicTyped } = state.publish
+  const topic = resolvePublishTopic(manualTopic, manualTopicTyped, state.tree.get('selectedTopic')?.path())
 
   if (!topic) {
     return

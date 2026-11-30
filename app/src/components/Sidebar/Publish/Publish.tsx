@@ -14,10 +14,13 @@ import { AppState } from '../../../reducers'
 import { EditorModeSelect } from './EditorModeSelect'
 import { globalActions, publishActions } from '../../../actions'
 import { KeyCodes } from '../../../utils/KeyCodes'
+import resolvePublishTopic from '../../../utils/publishTopic'
 
 interface Props {
   connectionId?: string
   topic?: string
+  topicTyped?: boolean
+  selectedTopicPath?: string
   payload?: string
   actions: typeof publishActions
   globalActions: typeof globalActions
@@ -55,7 +58,7 @@ function Publish(props: Props) {
 
     props.actions.publish(props.connectionId)
 
-    const topic = props.topic || ''
+    const topic = resolvePublishTopic(props.topic, props.topicTyped, props.selectedTopicPath)
     const { payload } = props
     if (props.connectionId && topic) {
       amendToHistory(topic, payload)
@@ -209,6 +212,8 @@ const mapDispatchToProps = (dispatch: any) => ({
 
 const mapStateToProps = (state: AppState) => ({
   topic: state.publish.manualTopic,
+  topicTyped: state.publish.manualTopicTyped,
+  selectedTopicPath: state.tree.get('selectedTopic')?.path(),
   payload: state.publish.payload,
   editorMode: state.publish.editorMode,
   retain: state.publish.retain,
