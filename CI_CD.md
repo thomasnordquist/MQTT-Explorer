@@ -66,9 +66,9 @@ This workflow runs on pull requests to `master`, `beta`, and `release` branches.
 The pull request jobs are split over workflows with different triggers:
 
 - `tests.yml` (`test`, `browser-ui-tests`, `test-browser`) and `lint.yml` run on `pull_request`. Pull requests from forks get a read-only `GITHUB_TOKEN` and no secrets there, so their code can be checked out and run safely. The jobs test the pull request merged into its base branch.
-- `demo-videos.yml` (`demo-video`, `demo-video-mobile`) runs on `pull_request_target`, as these jobs did when they were part of `tests.yml`. That trigger gives branches of this repository, including Dependabot pull requests, the AWS secret for the S3 upload and a token that can comment on the pull request. The token is limited to reading the repository and its packages and to commenting, and the checkout does not keep it. Pull requests from forks skip these jobs.
+- `demo-videos.yml` (`demo-video`, `demo-video-mobile`) also runs on `pull_request`. Branches of this repository get the AWS secret for the S3 upload and a token that can comment on the pull request there. Pull requests from forks get neither, and Dependabot pull requests get no Actions secrets, so these jobs skip both. The token is limited to reading the repository and its packages and to commenting, and the checkout does not keep it.
 
-Since v4.4.0, `actions/checkout` refuses to check out code from a fork in a `pull_request_target` workflow, because that context has the repository's secrets and a writable token. Before this split, every job of a pull request from a fork failed at its checkout step.
+No workflow uses `pull_request_target`. Since v4.4.0, `actions/checkout` refuses to check out code from a fork in a `pull_request_target` workflow, because that context has the repository's secrets and a writable token. Before this split, every job of a pull request from a fork failed at its checkout step.
 
 Notes:
 

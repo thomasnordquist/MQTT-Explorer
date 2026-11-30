@@ -200,12 +200,12 @@ Related Topics (2):
       // Should propose at least one action
       expect(proposals.length).to.be.greaterThan(0, 'LLM should propose at least one action')
 
-      const turnOnProposal = proposals.find(
-        p =>
-          p.topic.includes('zigbee2mqtt') &&
-          p.topic.includes('/set') &&
-          (p.payload.toLowerCase().includes('on') || JSON.stringify(p.payload).toLowerCase().includes('on'))
-      )
+      const turnOnProposal = proposals.find(p => {
+        const isZigbeeSetTopic = p.topic.includes('zigbee2mqtt') && p.topic.includes('/set')
+        const textMentionsOn = p.payload.toLowerCase().includes('on')
+        const jsonMentionsOn = JSON.stringify(p.payload).toLowerCase().includes('on')
+        return isZigbeeSetTopic && (textMentionsOn || jsonMentionsOn)
+      })
 
       expect(turnOnProposal).to.exist.and.not.be.undefined
 
@@ -283,10 +283,9 @@ Related Topics (2):
 
       if (turnOnProposal) {
         expect(turnOnProposal.topic).to.match(/^cmnd\//, 'Topic should start with cmnd/')
-        expect(turnOnProposal.payload).to.be.oneOf(
-          ['ON', 'OFF', 'TOGGLE', '1', '0'],
-          'Tasmota payload should be a simple command'
-        )
+        const tasmotaPayloads = ['ON', 'OFF', 'TOGGLE', '1', '0']
+        const payloadMessage = 'Tasmota payload should be a simple command'
+        expect(turnOnProposal.payload).to.be.oneOf(tasmotaPayloads, payloadMessage)
         expect(turnOnProposal.qos).to.be.oneOf([0, 1, 2])
         expect(turnOnProposal.description).to.be.a('string').and.have.length.greaterThan(0)
         console.log('[TEST] Tasmota proposal validated successfully:', turnOnProposal)
@@ -340,10 +339,9 @@ Value: OFF
 
       proposals.forEach(proposal => {
         // Description should be in imperative form (command)
-        expect(proposal.description).to.match(
-          /^(Turn|Set|Toggle|Switch|Change|Adjust|Control)/i,
-          'Description should start with an action verb'
-        )
+        const actionVerb = /^(Turn|Set|Toggle|Switch|Change|Adjust|Control)/i
+        const verbMessage = 'Description should start with an action verb'
+        expect(proposal.description).to.match(actionVerb, verbMessage)
 
         // Description should be clear and concise
         expect(proposal.description.length).to.be.lessThan(100, 'Description should be under 100 characters')
@@ -429,10 +427,9 @@ Messages: 1000
       }
 
       // The response should acknowledge this is a sensor
-      expect(response.toLowerCase()).to.match(
-        /sensor|temperature|read|monitor|value/,
-        'Response should acknowledge sensor nature'
-      )
+      const sensorWords = /sensor|temperature|read|monitor|value/
+      const sensorMessage = 'Response should acknowledge sensor nature'
+      expect(response.toLowerCase()).to.match(sensorWords, sensorMessage)
     })
 
     it('should handle complex nested topic structures', async () => {
@@ -531,10 +528,9 @@ Related Topics (2):
       }
 
       // The response should be relevant to the device type
-      expect(response.toLowerCase()).to.match(
-        /light|brightness|control|device/,
-        'Response should be relevant to the topic'
-      )
+      const deviceWords = /light|brightness|control|device/
+      const deviceMessage = 'Response should be relevant to the topic'
+      expect(response.toLowerCase()).to.match(deviceWords, deviceMessage)
     })
 
     it('should provide informative responses about sensor data', async () => {
@@ -550,10 +546,9 @@ Messages: 1000
       console.log('[TEST] LLM Response length:', response.length)
 
       // Response should mention temperature or sensor
-      expect(response.toLowerCase()).to.match(
-        /temperature|sensor|value|reading|data/,
-        'Response should discuss sensor data'
-      )
+      const dataWords = /temperature|sensor|value|reading|data/
+      const dataMessage = 'Response should discuss sensor data'
+      expect(response.toLowerCase()).to.match(dataWords, dataMessage)
 
       console.log('[TEST] Sensor analysis response preview:', response.substring(0, 200))
     })

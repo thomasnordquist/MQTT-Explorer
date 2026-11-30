@@ -1,11 +1,11 @@
 name: Demo videos
 
 on:
-  # pull_request_target, as when these jobs were part of tests.yml: it gives branches of this
-  # repository, including Dependabot pull requests, the AWS secret for the S3 upload and a token
-  # that can comment on the pull request. Pull requests from forks skip these jobs, because their
-  # code must not run with those secrets (actions/checkout also refuses to check it out here).
-  pull_request_target:
+  # pull_request gives branches of this repository the AWS secret for the S3 upload and a token
+  # that can comment on the pull request. Pull requests from forks get neither, and Dependabot
+  # pull requests get no Actions secrets, so every job skips both. This is not pull_request_target,
+  # so no job ever runs code from a pull request with secrets that the pull request did not get.
+  pull_request:
     branches: [master, beta, release]
 
 # No token permissions by default. Every job grants itself only what it needs, and every job in
@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   demo-video:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       packages: read # the job container is pulled from ghcr.io with this token
@@ -32,7 +32,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Install Packages
         run: yarn install --frozen-lockfile
@@ -56,7 +55,7 @@ jobs:
           ./aws/install
           rm -rf aws awscliv2.zip
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           aws-access-key-id: ${{ vars.AWS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
@@ -135,7 +134,7 @@ jobs:
             });
 
   demo-video-mobile:
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    if: github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
     permissions:
       contents: read
       packages: read # the job container is pulled from ghcr.io with this token
@@ -149,7 +148,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
           persist-credentials: false
       - name: Install Packages
         run: yarn install --frozen-lockfile
@@ -177,7 +175,7 @@ jobs:
           ./aws/install
           rm -rf aws awscliv2.zip
       - name: Configure AWS credentials
-        uses: aws-actions/configure-aws-credentials@v4
+        uses: aws-actions/configure-aws-credentials@7474bc4690e29a8392af63c5b98e7449536d5c3a # v4.3.1
         with:
           aws-access-key-id: ${{ vars.AWS_KEY_ID }}
           aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
