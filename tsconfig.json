@@ -29,6 +29,7 @@
     "src/spec/ui-tests-comprehensive.spec.ts",
     "src/spec/expandTopic.spec.ts",
     "src/spec/security-tests.spec.ts",
+    "src/spec/httpFallback.spec.ts",
     "src/spec/SceneBuilder.spec.ts",
     "scripts/*.ts"
   ],

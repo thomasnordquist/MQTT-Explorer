@@ -10,7 +10,8 @@
   "scripts": {
     "start": "electron .",
     "start:server": "npx tsc && node dist/src/server.js",
-    "test": "yarn test:app && yarn test:backend",
+    "test": "yarn test:server && yarn test:app && yarn test:backend",
+    "test:server": "mocha --require tsx --require source-map-support/register src/spec/httpFallback.spec.ts",
     "test:all": "yarn test:app && yarn test:backend && yarn test:demo-video",
     "test:app": "(cd app && yarn test)",
     "test:backend": "(cd backend && yarn test)",
