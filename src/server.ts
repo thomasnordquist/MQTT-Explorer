@@ -1,4 +1,4 @@
-import express, { Request, Response } from 'express'
+import express from 'express'
 import * as http from 'http'
 import * as path from 'path'
 import { Server } from 'socket.io'
@@ -17,6 +17,7 @@ import { Rpc } from '../events/EventSystem/Rpc'
 import { makeOpenDialogRpc, makeSaveDialogRpc } from '../events/OpenDialogRequest'
 import { getAppVersion, writeToFile, readFromFile, addMqttConnectionEvent } from '../events'
 import { RpcEvents } from '../events/EventsV2'
+import { createAppFallbackHandler } from './httpFallback'
 
 const PORT = process.env.PORT || 3000
 const CREDENTIALS_PATH = path.join(process.cwd(), 'data', 'credentials.json')
@@ -691,12 +692,14 @@ async function startServer() {
   })
 
   // Serve static files
-  app.use(express.static(path.join(__dirname, '..', '..', 'app', 'build')))
+  const appBuildDir = path.join(__dirname, '..', '..', 'app', 'build')
+  app.use(express.static(appBuildDir))
 
-  // Serve index.html for all other routes (SPA)
-  app.use((req: Request, res: Response) => {
-    res.sendFile(path.join(__dirname, '..', '..', 'app', 'index.html'))
-  })
+  // The UI has no client-side routes: serve the built entry page for `/`
+  // and `/index.html` only, and answer 404 for everything else instead of
+  // returning the entry page (previously the raw app/index.html template)
+  // with 200 for every unknown path.
+  app.use(createAppFallbackHandler(path.join(appBuildDir, 'index.html')))
 
   // Start server
   server.listen(PORT, () => {
